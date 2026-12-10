@@ -33,33 +33,22 @@ Changelog grouping lives in `cliff.toml`: `feat` → Added, `fix` → Fixed,
 else lands in Other. Commits with a `!` (`feat!: ...`) get a **breaking**
 marker and make the suggested bump major.
 
-## Homebrew tap (this repo — no setup)
+## Homebrew tap (shared `PylotLight/homebrew-tap`)
 
-A Homebrew tap is just a git repo with a `Casks/` directory, so this repo
-doubles as the tap: `Casks/blobfish.rb` lives on main, and the release
-workflow re-renders it from `Casks/blobfish.rb.tmpl` (via
-`scripts/render-cask.ts`) and commits it back with the built-in
-`GITHUB_TOKEN` — no second repo, no access tokens, nothing to set up. Token
-pushes don't re-trigger workflows, so the tap commit can't start a loop, and
-its `chore(tap):` message is excluded from the changelog by `cliff.toml`.
+The cask lives in the shared tap repo, `PylotLight/homebrew-tap` (tapped as
+`pylotlight/tap`, also home to other apps). The release workflow renders
+`Casks/blobfish.rb` from `Casks/blobfish.rb.tmpl` (via
+`scripts/render-cask.ts`) and pushes it to the tap with
+`scripts/update-tap.ts`, which uses the `HOMEBREW_TAP_TOKEN` repo secret
+(scoped to the tap repo); without the token it only reports the would-be
+update. This repo no longer carries `Casks/blobfish.rb` — only its template.
 
 Users install with:
 
 ```bash
-brew tap pylotlight/blobfish https://github.com/PylotLight/Blobfish.git
+brew tap pylotlight/tap
 brew install --cask blobfish
 ```
-
-(The full URL is needed because the repo isn't named `homebrew-*`; without an
-explicit URL `brew tap` would look for `PylotLight/homebrew-blobfish`.)
-
-One caveat: the workflow pushes the cask commit straight to main. If you ever
-turn on branch protection for main, either allow GitHub Actions to bypass it
-or the `homebrew` job needs a PAT — the rest of the release is unaffected.
-
-Until the first release is published, the committed cask has placeholder
-checksums and the download URLs 404 — that's expected; the `v0.1.0` release
-fills in real values.
 
 ## Code signing (optional, later)
 

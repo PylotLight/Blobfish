@@ -44,7 +44,7 @@ The screenshot above shows a sample account and fictional container contents. It
 Blobfish currently ships as a macOS app for **Apple silicon**, requiring **macOS 12 Monterey or newer**. Download the latest `.dmg` or `.zip` from [GitHub Releases](https://github.com/PylotLight/Blobfish/releases/latest), or install it with Homebrew:
 
 ```bash
-brew tap pylotlight/blobfish https://github.com/PylotLight/Blobfish.git
+brew tap pylotlight/tap
 brew install --cask blobfish
 ```
 

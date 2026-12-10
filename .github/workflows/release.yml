@@ -2,7 +2,7 @@ name: release
 
 # Triggered by pushing a version tag (v*), e.g. `bun run release --push`.
 # Builds the artifacts, publishes a GitHub release with generated notes,
-# then updates the Homebrew cask in this repo (it doubles as the tap).
+# then updates the Homebrew cask in the shared tap (PylotLight/homebrew-tap).
 # See docs/releasing.md.
 on:
   push:
@@ -89,29 +89,21 @@ jobs:
           prerelease: ${{ contains(github.ref_name, '-') }}
           fail_on_unmatched_files: true
 
-      # This repo doubles as the Homebrew tap (brew taps any repo with a Casks/
-      # dir via `brew tap pylotlight/blobfish <url>`). Done in this job instead
-      # of a separate one so the cask bump doesn't wait in the runner queue
-      # again. Token pushes don't re-trigger workflows, so no loop.
-      # Pre-release tags (anything with a '-', e.g. v0.3.0-beta.1) update the
-      # cask like stable ones, so brew users get the test build.
+      # The cask lives in the shared tap (PylotLight/homebrew-tap, tapped as
+      # `pylotlight/tap`); scripts/update-tap.ts clones it with
+      # HOMEBREW_TAP_TOKEN, commits `blobfish X.Y.Z` and pushes. Done in this
+      # job instead of a separate one so the cask bump doesn't wait in the
+      # runner queue again. Pre-release tags (anything with a '-', e.g.
+      # v0.3.0-beta.1) update the cask like stable ones, so brew users get
+      # the test build.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
 
-      - name: update homebrew cask on main
+      - name: update homebrew tap cask
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |
           version="${GITHUB_REF_NAME#v}"
           sha256=$(shasum -a 256 "dist/Blobfish-${version}-mac-arm64.zip" | cut -d ' ' -f 1)
-          git fetch origin main
-          git checkout -B main origin/main
-          bun scripts/render-cask.ts --version "$version" --sha256 "$sha256" --out Casks/blobfish.rb
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/blobfish.rb
-          if git diff --cached --quiet; then
-            echo "cask already up to date"
-          else
-            git commit -m "chore(tap): blobfish ${version}"
-            git push origin main
-          fi
+          bun scripts/update-tap.ts --version "$version" --sha256-arm64 "$sha256"
