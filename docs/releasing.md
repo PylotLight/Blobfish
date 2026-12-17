@@ -52,7 +52,7 @@ brew install --cask blobfish
 
 ## Code signing
 
-Artifacts are signed with a stable, self-signed identity ("Lochy Local Code
+Artifacts are signed with a stable, self-signed identity ("Fish Apps Release
 Signing") supplied via the `CSC_LINK` / `CSC_KEY_PASSWORD` secrets, which
 electron-builder picks up automatically (the `mac` target already sets
 `hardenedRuntime` + entitlements in `package.json` /
